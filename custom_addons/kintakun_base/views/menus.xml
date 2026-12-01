@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_kintakun_root" name="Kintakun B2B" sequence="1"
+    <menuitem id="menu_kintakun_root" name="KINTAKUN ERP" sequence="1"
               groups="group_kintakun_user"/>
 
     <menuitem id="menu_kintakun_sales" name="Pesanan" parent="menu_kintakun_root" sequence="10"
