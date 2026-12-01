@@ -82,6 +82,7 @@ class TestAgentMaster(KintakunCommon):
     def test_company_uses_rupiah(self):
         self.assertEqual(self.env.company.currency_id, self.env.ref("base.IDR"))
         self.assertEqual(self.env.company.country_id, self.env.ref("base.id"))
+        self.assertTrue(self.env.company.logo)
         order = self.env["sale.order"].create({"partner_id": self.agent_reguler.id})
         self.assertEqual(order.currency_id, self.env.ref("base.IDR"))
 

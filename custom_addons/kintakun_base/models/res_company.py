@@ -1,4 +1,7 @@
+import base64
+
 from odoo import api, models
+from odoo.tools import file_open
 
 
 class ResCompany(models.Model):
@@ -12,6 +15,9 @@ class ResCompany(models.Model):
         for company in self.search([]):
             if company.name == "My Company":
                 company.name = "Kintakun"
+            if not company.logo or company.logo == company._get_logo():
+                with file_open("kintakun_base/static/img/kintakun_logo.png", "rb") as logo:
+                    company.logo = base64.b64encode(logo.read())
             warehouses = self.env["stock.warehouse"].search(
                 [("company_id", "=", company.id), ("name", "=", "My Company")]
             )
