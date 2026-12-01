@@ -1,36 +1,27 @@
-# macOS
 .DS_Store
 
-# Python virtual environment
 .venv/
 venv/
 env/
 
-# Python cache / compiled files
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Tool cache
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 
-# IDE / Editor
 .vscode/
 .idea/
 
-# Secrets and local environment
 .env
 
-# Database dumps and filestore archives
 dump/*
 !dump/.gitkeep
 *.dump
 *.tar.gz
 
-# Odoo source copy for IDE autocomplete
 .odoo-src/
 
-# Logs
 *.log

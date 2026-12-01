@@ -8,7 +8,6 @@ class StarterCatType(models.Model):
 
     name = fields.Char(required=True)
 
-    # Constraint di level database; nama unik per jenis kucing.
     _sql_constraints = [
         ("name_uniq", "unique(name)", "Cat type name must be unique."),
     ]

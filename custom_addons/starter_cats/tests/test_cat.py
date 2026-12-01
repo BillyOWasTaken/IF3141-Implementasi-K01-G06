@@ -25,11 +25,9 @@ class TestCat(TransactionCase):
         self.assertEqual(self.cat.state, "archived")
 
     def test_invalid_transitions(self):
-        # draft tidak boleh langsung ke archived
         with self.assertRaises(UserError):
             self.cat.action_set_archived()
         self.cat.action_activate()
-        # active tidak boleh diaktifkan lagi
         with self.assertRaises(UserError):
             self.cat.action_activate()
 

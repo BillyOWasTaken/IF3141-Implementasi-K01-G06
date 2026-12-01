@@ -19,7 +19,6 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <!-- Tombol memanggil method model; invisible mengikuti state. -->
                     <button name="action_activate" type="object" string="Activate"
                             class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_set_archived" type="object" string="Archive"
@@ -63,7 +62,6 @@
         <field name="name">Cats</field>
         <field name="res_model">starter.cat</field>
         <field name="view_mode">tree,form</field>
-        <!-- help ditampilkan saat daftar kosong (empty state). -->
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Add your first cat</p>
             <p>Create a cat, then activate it to start tracking it.</p>

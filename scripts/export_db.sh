@@ -20,7 +20,6 @@ TS=$(date +%Y%m%d_%H%M%S)
 DB_FILE="${1:-$DUMP_DIR/odoo_backup_${TS}.dump}"
 FS_FILE="${DB_FILE%.dump}_filestore.tar.gz"
 
-# Remove partial output if anything below fails
 trap 'rc=$?; if [[ $rc -ne 0 ]]; then rm -f "$DB_FILE" "$FS_FILE"; echo "Export failed."; fi' EXIT
 
 echo "Starting db container..."

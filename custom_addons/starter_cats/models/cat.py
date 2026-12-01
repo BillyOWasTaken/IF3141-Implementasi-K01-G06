@@ -5,7 +5,6 @@ from odoo.exceptions import UserError, ValidationError
 class StarterCat(models.Model):
     _name = "starter.cat"
     _description = "Cat"
-    # mail.thread menambahkan chatter dan tracking perubahan field.
     _inherit = ["mail.thread"]
     _order = "name"
 
@@ -26,7 +25,6 @@ class StarterCat(models.Model):
             if cat.birth_date and cat.birth_date > today:
                 raise ValidationError(_("Birth date cannot be in the future."))
 
-    # Guard transisi state: hanya draft -> active dan active -> archived.
     def _transition(self, source, target):
         for cat in self:
             if cat.state != source:

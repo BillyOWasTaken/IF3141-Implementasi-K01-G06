@@ -7,7 +7,6 @@
     "category": "Tools",
     "depends": ["base", "mail"],
     "application": True,
-    # Urutan penting: security dulu (group dipakai ACL dan view), lalu view, lalu data.
     "data": [
         "security/security.xml",
         "security/ir.model.access.csv",
@@ -16,6 +15,5 @@
         "views/menus.xml",
         "data/seed_data.xml",
     ],
-    # Hanya dimuat jika DB dibuat tanpa --without-demo.
     "demo": ["demo/demo.xml"],
 }
