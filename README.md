@@ -145,7 +145,7 @@ Login `manajer_it` → ikon menu → **Settings → Users & Companies → Users*
 
 ### F-02 — Data master agen & persetujuan aturan harga
 
-1. Login `manajer_sales` → **Data Master → Agen B2B**. Tier agen menentukan pricelist yang dipakai secara otomatis.
+1. Login `manajer_sales` → **Data Master → Agen B2B**. Tier agen menentukan pricelist yang dipakai secara otomatis. Untuk mengubah tier, isi **Usulan Tier** lalu klik **Ajukan Perubahan Tier**; Direktur menyetujui atau menolak lewat **Data Master → Persetujuan Tier Agen**. Agen prioritas baru hanya dapat dibuat oleh Direktur.
 
    ![Profil agen dan pricelist](docs/screenshots/05-agen-pricelist.png)
 
@@ -249,7 +249,9 @@ Sistem B2B Agent Order & Custom Pricing Engine berhasil diimplementasikan di ata
 - Barang tidak dapat keluar sebelum lolos pemeriksaan fisik.
 - Stok, faktur piutang, dan pembayaran tersinkron otomatis dengan jejak audit yang dapat ditelusuri.
 
-Pesanan yang melampaui batas kredit agen memerlukan otorisasi Direktur Utama, dan kegagalan sinkronisasi ditangani otomatis sebelum dieskalasi ke Manajer IT. Seluruh aturan bisnis tersebut diverifikasi oleh 55 automated test dan alur demo lintas peran.
+Pesanan yang melampaui batas kredit agen memerlukan otorisasi Direktur Utama, dan kegagalan sinkronisasi ditangani otomatis sebelum dieskalasi ke Manajer IT. Penetapan agen prioritas juga harus disetujui Direktur Utama. Seluruh aturan bisnis tersebut diverifikasi oleh 57 automated test dan alur demo lintas peran.
+
+Pengukuran kinerja menunjukkan seluruh target QR-08, QR-09, dan QR-10 terpenuhi; rinciannya ada di [docs/HASIL_UJI_KINERJA.md](docs/HASIL_UJI_KINERJA.md).
 
 ## Saran
 
@@ -271,6 +273,8 @@ Pesanan yang melampaui batas kredit agen memerlukan otorisasi Direktur Utama, da
 | `config/` | Konfigurasi Odoo development dan contoh deployment |
 | `scripts/` | Skrip backup/restore database |
 | `docs/screenshots/` | Screenshot panduan |
+| `docs/HASIL_UJI_KINERJA.md` | Hasil pengukuran kinerja QR-08, QR-09, QR-10 |
+| `scripts/ukur_kinerja.py` | Skrip pengukuran kinerja (jalankan pada database uji) |
 
 ### Perintah
 
