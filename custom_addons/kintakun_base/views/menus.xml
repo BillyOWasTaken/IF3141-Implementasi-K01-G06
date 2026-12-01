@@ -62,6 +62,9 @@
               action="kintakun_agent_action" sequence="10"/>
     <menuitem id="menu_kintakun_product" name="Katalog Produk &amp; Motif"
               parent="menu_kintakun_master" action="kintakun_product_action" sequence="20"/>
+    <menuitem id="menu_kintakun_agent_tier_approval" name="Persetujuan Tier Agen"
+              parent="menu_kintakun_master" action="kintakun_agent_tier_approval_action"
+              sequence="15" groups="group_direktur"/>
     <menuitem id="menu_kintakun_region" name="Wilayah" parent="menu_kintakun_master"
               action="kintakun_region_action" sequence="30"/>
 

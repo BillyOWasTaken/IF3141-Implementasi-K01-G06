@@ -21,6 +21,8 @@ class TestAgentMaster(KintakunCommon):
         with self.assertRaises(AccessError):
             agent.write({"agent_tier": "prioritas"})
         with self.assertRaises(AccessError):
+            agent.write({"agent_tier_proposed": "prioritas"})
+        with self.assertRaises(AccessError):
             agent.write({"agent_region_id": self.region_jakarta.id})
         self.assertEqual(self.agent_reguler.agent_tier, "reguler")
 
@@ -35,9 +37,41 @@ class TestAgentMaster(KintakunCommon):
         with self.assertRaises(AccessError):
             Partner.create(dict(vals, name="Agen Baru 2", agent_tier="prioritas"))
 
-    def test_manajer_sales_changes_tier(self):
-        self.agent_reguler.with_user(self.user_manajer_sales).write({"agent_tier": "prioritas"})
+    def test_tier_change_needs_director_approval(self):
+        agent = self.agent_reguler.with_user(self.user_manajer_sales)
+        with self.assertRaises(AccessError):
+            agent.write({"agent_tier": "prioritas"})
+        agent.agent_tier_proposed = "prioritas"
+        agent.action_kintakun_propose_tier()
+        self.assertEqual(self.agent_reguler.agent_tier_state, "pending")
+        self.assertEqual(self.agent_reguler.agent_tier, "reguler")
+        self.assertIn(self.user_direktur, self.agent_reguler.activity_ids.user_id)
+        with self.assertRaises(AccessError):
+            agent.action_kintakun_approve_tier()
+        self.agent_reguler.with_user(self.user_direktur).action_kintakun_approve_tier()
         self.assertEqual(self.agent_reguler.agent_tier, "prioritas")
+        self.assertFalse(self.agent_reguler.agent_tier_state)
+        self.assertFalse(self.agent_reguler.activity_ids)
+
+    def test_rejected_tier_change_keeps_tier(self):
+        agent = self.agent_reguler.with_user(self.user_manajer_sales)
+        agent.agent_tier_proposed = "prioritas"
+        agent.action_kintakun_propose_tier()
+        self.agent_reguler.with_user(self.user_direktur).action_kintakun_reject_tier()
+        self.assertEqual(self.agent_reguler.agent_tier, "reguler")
+        self.assertFalse(self.agent_reguler.agent_tier_proposed)
+
+    def test_priority_agent_created_only_by_director(self):
+        vals = {
+            "name": "Agen Prioritas Baru",
+            "is_kintakun_agent": True,
+            "agent_tier": "prioritas",
+            "agent_region_id": self.region_bandung.id,
+        }
+        with self.assertRaises(AccessError):
+            self.env["res.partner"].with_user(self.user_manajer_sales).create(vals)
+        agent = self.env["res.partner"].with_user(self.user_direktur).create(vals)
+        self.assertEqual(agent.agent_tier, "prioritas")
 
     def test_staf_sales_cannot_manage_regions(self):
         with self.assertRaises(AccessError):

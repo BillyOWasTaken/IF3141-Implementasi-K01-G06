@@ -25,7 +25,7 @@ class TestPricingRule(B2BCommon):
     def test_agents_use_tier_pricelist(self):
         self.assertEqual(self.agent_reguler.property_product_pricelist, self.pricelist_reguler)
         self.assertEqual(self.agent_prioritas.property_product_pricelist, self.pricelist_prioritas)
-        self.agent_reguler.with_user(self.user_manajer_sales).agent_tier = "prioritas"
+        self.agent_reguler.with_user(self.user_direktur).agent_tier = "prioritas"
         self.assertEqual(self.agent_reguler.property_product_pricelist, self.pricelist_prioritas)
 
     def test_approved_rules_activate_pricelist(self):
