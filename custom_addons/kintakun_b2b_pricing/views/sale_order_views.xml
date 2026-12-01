@@ -6,8 +6,20 @@
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
             <xpath expr="//button[@id='action_confirm']" position="before">
+                <button name="action_kintakun_request_approval" string="Ajukan Otorisasi" type="object"
+                        class="btn-primary" groups="kintakun_base.group_staf_sales"
+                        invisible="not kintakun_needs_approval or kintakun_approval_state == 'pending'"/>
+                <button name="action_kintakun_approve_order" string="Setujui Pesanan" type="object"
+                        class="btn-primary" groups="kintakun_base.group_direktur"
+                        invisible="kintakun_approval_state != 'pending'"/>
+                <button name="action_kintakun_reject_order" string="Tolak Pesanan" type="object"
+                        groups="kintakun_base.group_direktur"
+                        invisible="kintakun_approval_state != 'pending'"/>
                 <button name="action_kintakun_reprice" string="Hitung Ulang Harga" type="object"
                         invisible="not kintakun_is_b2b or state not in ('draft', 'sent')"/>
+            </xpath>
+            <xpath expr="//button[@name='action_view_delivery']" position="attributes">
+                <attribute name="groups">stock.group_stock_user,kintakun_base.group_staf_sales</attribute>
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_kintakun_sync_logs" type="object" class="oe_stat_button"
@@ -26,6 +38,15 @@
                      invisible="not kintakun_is_b2b or kintakun_pricing_state == 'applied' or state not in ('draft', 'sent')">
                     Pricelist agen belum diterapkan atau belum ada aturan harga tier yang disetujui
                     Direktur Utama. Klik "Hitung Ulang Harga"; pesanan belum dapat dikonfirmasi.
+                </div>
+                <field name="kintakun_needs_approval" invisible="1"/>
+                <div class="alert alert-warning" role="alert"
+                     invisible="not kintakun_needs_approval or kintakun_approval_state == 'pending'">
+                    Piutang agen setelah pesanan ini melebihi batas kredit. Klik "Ajukan Otorisasi";
+                    pesanan baru dapat dikonfirmasi setelah disetujui Direktur Utama.
+                </div>
+                <div class="alert alert-info" role="status" invisible="kintakun_approval_state != 'pending'">
+                    Pesanan menunggu otorisasi Direktur Utama.
                 </div>
                 <div class="alert alert-danger" role="alert" invisible="not kintakun_sync_failed">
                     Sinkronisasi faktur ke modul keuangan gagal. Lihat Log Sinkron dan minta
@@ -80,6 +101,17 @@
                             <field name="amount_untaxed" string="Subtotal Setelah Diskon"/>
                             <field name="amount_tax" string="Pajak"/>
                             <field name="amount_total" string="Harga Akhir"/>
+                        </group>
+                        <group string="Batas Kredit &amp; Otorisasi">
+                            <field name="kintakun_credit_limit"/>
+                            <field name="kintakun_credit_exposure"/>
+                            <field name="kintakun_approval_state" widget="badge"
+                                   decoration-info="kintakun_approval_state == 'pending'"
+                                   decoration-success="kintakun_approval_state == 'approved'"
+                                   decoration-danger="kintakun_approval_state == 'rejected'"/>
+                            <field name="kintakun_approved_amount" invisible="kintakun_approval_state != 'approved'"/>
+                            <field name="kintakun_approval_reason"
+                                   readonly="kintakun_approval_state not in ('pending', 'rejected')"/>
                         </group>
                     </group>
                 </page>
@@ -169,6 +201,20 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Catat pesanan agen B2B pertama</p>
             <p>Pilih agen, tambahkan motif dan ukuran, lalu simpan. Harga khusus dihitung dari pricelist agen.</p>
+        </field>
+    </record>
+
+    <record id="kintakun_order_approval_action" model="ir.actions.act_window">
+        <field name="name">Persetujuan Pesanan</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('kintakun_approval_state', '=', 'pending')]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('sale_order_view_tree_kintakun_b2b')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('sale_order_view_form_kintakun_b2b')}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Tidak ada pesanan yang menunggu otorisasi</p>
         </field>
     </record>
 

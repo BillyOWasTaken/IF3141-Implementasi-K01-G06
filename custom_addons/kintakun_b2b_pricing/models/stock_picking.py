@@ -36,6 +36,19 @@ class StockPicking(models.Model):
     kintakun_checker_id = fields.Many2one("res.users", string="Pemeriksa", copy=False, readonly=True)
     kintakun_check_date = fields.Datetime(string="Tanggal Pemeriksaan", copy=False, readonly=True)
     kintakun_check_note = fields.Text(string="Catatan Pemeriksaan", copy=False)
+    kintakun_sync_state = fields.Selection(
+        [("ok", "Tersinkron"), ("retrying", "Gagal, Mencoba Ulang"), ("pending", "Sinkronisasi Tertunda")],
+        string="Status Sinkronisasi",
+        copy=False,
+        readonly=True,
+        tracking=True,
+    )
+
+    def _kintakun_set_sync_state(self, state, message=None):
+        for picking in self.sudo():
+            picking.kintakun_sync_state = state
+            if message:
+                picking._message_log(body=message)
 
     def _kintakun_requires_check(self):
         self.ensure_one()

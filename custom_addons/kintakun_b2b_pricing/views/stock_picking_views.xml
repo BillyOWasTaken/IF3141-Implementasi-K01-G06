@@ -29,6 +29,10 @@
                        decoration-warning="kintakun_agent_tier == 'prioritas'"
                        decoration-info="kintakun_agent_tier == 'reguler'"/>
                 <field name="kintakun_queue_number" invisible="not kintakun_is_b2b"/>
+                <field name="kintakun_sync_state" widget="badge" invisible="not kintakun_sync_state"
+                       decoration-success="kintakun_sync_state == 'ok'"
+                       decoration-warning="kintakun_sync_state == 'retrying'"
+                       decoration-danger="kintakun_sync_state == 'pending'"/>
                 <field name="kintakun_check_state" widget="badge" invisible="not kintakun_is_b2b"
                        decoration-success="kintakun_check_state in ('checked', 'validated')"
                        decoration-danger="kintakun_check_state == 'failed'"

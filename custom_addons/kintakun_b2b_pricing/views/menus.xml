@@ -7,6 +7,17 @@
               parent="kintakun_base.menu_kintakun_sales"
               action="kintakun_b2b_order_action" sequence="2"/>
 
+    <menuitem id="menu_kintakun_order_approval" name="Persetujuan Pesanan"
+              parent="kintakun_base.menu_kintakun_sales"
+              action="kintakun_order_approval_action" sequence="3"
+              groups="kintakun_base.group_direktur"/>
+    <menuitem id="menu_kintakun_sync_log_it" name="Log Sinkronisasi"
+              parent="kintakun_base.menu_kintakun_config"
+              action="kintakun_sync_log_action" sequence="20"/>
+    <record id="stock.menu_reordering_rules_replenish" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('kintakun_base.group_manajer_procurement'))]"/>
+    </record>
+
     <menuitem id="menu_kintakun_pricing_rule" name="Aturan Harga"
               parent="kintakun_base.menu_kintakun_master"
               action="kintakun_pricing_rule_action" sequence="40"

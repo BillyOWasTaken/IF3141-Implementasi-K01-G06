@@ -8,3 +8,7 @@ access_kintakun_fulfillment_scan_staf_inventory,kintakun.fulfillment.scan staf i
 access_kintakun_sync_log_user,kintakun.sync.log user,model_kintakun_sync_log,kintakun_base.group_kintakun_user,1,0,0,0
 access_kintakun_sync_log_manajer_it,kintakun.sync.log manajer it,model_kintakun_sync_log,kintakun_base.group_manajer_it,1,0,0,1
 access_kintakun_stock_monitor_user,kintakun.stock.monitor user,model_kintakun_stock_monitor,kintakun_base.group_kintakun_user,1,0,0,0
+access_kintakun_orderpoint_manajer_procurement,stock.warehouse.orderpoint manajer procurement,stock.model_stock_warehouse_orderpoint,kintakun_base.group_manajer_procurement,1,1,1,0
+access_kintakun_picking_manajer_it,stock.picking manajer it,stock.model_stock_picking,kintakun_base.group_manajer_it,1,0,0,0
+access_kintakun_move_manajer_it,stock.move manajer it,stock.model_stock_move,kintakun_base.group_manajer_it,1,0,0,0
+access_kintakun_sale_order_manajer_it,sale.order manajer it,sale.model_sale_order,kintakun_base.group_manajer_it,1,0,0,0

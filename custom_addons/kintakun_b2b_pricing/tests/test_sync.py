@@ -41,6 +41,7 @@ class TestAccountingSync(B2BCommon):
         order, _picking = self._deliver(self.agent_reguler)
         invoice = order.invoice_ids.with_user(self.user_manajer_finance)
         invoice.action_post()
+        self.env.invalidate_all()
         self.assertEqual(invoice.state, "posted")
         self.assertEqual(self.agent_reguler.kintakun_receivable, 950000)
 

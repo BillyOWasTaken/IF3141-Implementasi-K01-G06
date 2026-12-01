@@ -9,7 +9,11 @@
                 <field name="property_product_pricelist" string="Pricelist Agen" readonly="1"
                        options="{'no_open': True}"/>
                 <field name="currency_id" invisible="1"/>
+                <field name="credit_limit" string="Batas Kredit"
+                       groups="kintakun_base.group_manajer_finance"/>
+                <field name="kintakun_credit_limit" groups="!kintakun_base.group_manajer_finance"/>
                 <field name="kintakun_receivable"/>
+                <field name="kintakun_credit_available"/>
             </xpath>
         </field>
     </record>

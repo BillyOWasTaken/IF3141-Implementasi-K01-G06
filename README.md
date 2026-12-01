@@ -182,13 +182,15 @@ Tab **Harga Khusus** merinci aturan yang dipakai dan potongan masing-masing.
 
 Jika total pesanan di wilayah agen melampaui kuota aturan, muncul peringatan merah dan tombol **Confirm** menolak pesanan.
 
+Jika piutang agen ditambah nilai pesanan melebihi **batas kredit** agen (diatur Manajer Finance di tab Agen B2B), pesanan wajib diotorisasi Direktur Utama. Staf Sales mengklik **Ajukan Otorisasi**, Direktur menerima notifikasi dan memutuskan lewat **Pesanan → Persetujuan Pesanan**, lalu pesanan dapat dikonfirmasi. Bila nilai pesanan dinaikkan setelah disetujui, otorisasi harus diajukan ulang.
+
 ![Kuota wilayah terlampaui](docs/screenshots/15-kuota-wilayah-terlampaui.png)
 
 Bila ada aturan baru yang disetujui saat penawaran masih draf, klik **Hitung Ulang Harga**.
 
 ### F-05 — Penerbitan SO & antrean prioritas
 
-1. Login `staf_sales`, buka penawaran, lalu klik **Confirm**. Status berubah menjadi Sales Order, nomor antrean terbit, stok direservasi, dan agen prioritas mendapat Priority Star.
+1. Login `staf_sales`, buka penawaran, lalu klik **Confirm**. Status berubah menjadi Sales Order, nomor antrean terbit, stok direservasi, agen prioritas mendapat Priority Star, dan smart button **Delivery** muncul.
 
    ![SO terbit](docs/screenshots/16-so-terbit-prioritas.png)
    ![Daftar pesanan agen](docs/screenshots/17-daftar-pesanan-agen.png)
@@ -227,11 +229,11 @@ Bila ada aturan baru yang disetujui saat penawaran masih draf, klik **Hitung Ula
    ![Faktur lunas](docs/screenshots/26-faktur-lunas.png)
    ![Jurnal piutang](docs/screenshots/27-jurnal-piutang.png)
 
-3. **Keuangan → Log Sinkronisasi** mencatat pemotongan stok, pembuatan faktur, pengesahan, dan pembayaran per pesanan. Jika pembuatan faktur gagal, log berstatus *Gagal* dan dapat diulang lewat **Sinkron Ulang**; sistem juga mencoba ulang otomatis tiap 10 menit.
+3. **Keuangan → Log Sinkronisasi** mencatat pemotongan stok, pembuatan faktur, pengesahan, dan pembayaran per pesanan. Jika pembuatan faktur gagal, sistem mencoba ulang otomatis tiap 5 menit hingga 3 kali. Bila tetap gagal, delivery order dan log berstatus **Sinkronisasi Tertunda**, pesan galat tercatat di chatter, dan Manajer IT menerima notifikasi. Manajer IT membuka **Konfigurasi → Log Sinkronisasi** lalu klik **Sinkron Ulang**; faktur tidak akan tercatat ganda.
 
    ![Log sinkronisasi](docs/screenshots/28-log-sinkronisasi.png)
 
-4. Menu **Monitoring** menampilkan dasbor stok dan pesanan terbuka, kebutuhan pengadaan, status pemenuhan, dan piutang per agen.
+4. Menu **Monitoring** menampilkan dasbor stok dan pesanan terbuka, kebutuhan pengadaan, status pemenuhan, dan piutang per agen. Manajer Procurement juga dapat membuka **Inventory → Operations → Replenishment** untuk kuantitas yang disarankan diadakan.
 
    ![Pemantauan stok](docs/screenshots/29-monitoring-stok.png)
    ![Piutang per agen](docs/screenshots/30-piutang-per-agen.png)
@@ -247,12 +249,12 @@ Sistem B2B Agent Order & Custom Pricing Engine berhasil diimplementasikan di ata
 - Barang tidak dapat keluar sebelum lolos pemeriksaan fisik.
 - Stok, faktur piutang, dan pembayaran tersinkron otomatis dengan jejak audit yang dapat ditelusuri.
 
-Seluruh aturan bisnis tersebut diverifikasi oleh 47 automated test dan alur demo lintas peran.
+Pesanan yang melampaui batas kredit agen memerlukan otorisasi Direktur Utama, dan kegagalan sinkronisasi ditangani otomatis sebelum dieskalasi ke Manajer IT. Seluruh aturan bisnis tersebut diverifikasi oleh 55 automated test dan alur demo lintas peran.
 
 ## Saran
 
 1. Menyambungkan pesanan dari WhatsApp atau portal agen secara langsung, agar agen dapat memasukkan pesanan sendiri tanpa perantara Staf Sales.
-2. Menambahkan notifikasi otomatis (email atau aktivitas Odoo) kepada Direktur Utama saat ada usulan aturan harga baru.
+2. Menambahkan notifikasi aktivitas kepada Direktur Utama saat ada usulan aturan harga baru, seperti yang sudah berlaku untuk otorisasi pesanan.
 3. Mencatat cashback agen sebagai nota kredit dan menambahkan laporan umur piutang.
 4. Menambahkan peringatan dini slow-moving stock dan dasbor KPI untuk proses bisnis PB-03 dan PB-04.
 5. Untuk deployment, memakai `config/odoo.prod.conf.example`, mengganti seluruh password default, dan menjadwalkan backup database.

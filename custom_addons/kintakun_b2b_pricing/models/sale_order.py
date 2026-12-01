@@ -1,7 +1,7 @@
 import logging
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from odoo.addons.kintakun_base.models.res_partner import AGENT_TIERS
 
@@ -69,6 +69,26 @@ class SaleOrder(models.Model):
     kintakun_sync_log_ids = fields.One2many("kintakun.sync.log", "sale_id", string="Log Sinkronisasi")
     kintakun_sync_log_count = fields.Integer(compute="_compute_kintakun_sync_log_count")
     kintakun_sync_failed = fields.Boolean(compute="_compute_kintakun_sync_log_count")
+    kintakun_credit_limit = fields.Monetary(string="Batas Kredit Agen", compute="_compute_kintakun_credit")
+    kintakun_credit_exposure = fields.Monetary(
+        string="Piutang Setelah Pesanan", compute="_compute_kintakun_credit"
+    )
+    kintakun_needs_approval = fields.Boolean(
+        string="Perlu Otorisasi Direktur", compute="_compute_kintakun_credit"
+    )
+    kintakun_approval_state = fields.Selection(
+        [
+            ("pending", "Menunggu Otorisasi"),
+            ("approved", "Disetujui Direktur"),
+            ("rejected", "Ditolak Direktur"),
+        ],
+        string="Otorisasi Pesanan",
+        copy=False,
+        readonly=True,
+        tracking=True,
+    )
+    kintakun_approved_amount = fields.Monetary(string="Nilai yang Disetujui", copy=False, readonly=True)
+    kintakun_approval_reason = fields.Text(string="Catatan Otorisasi", copy=False, tracking=True)
 
     @api.depends("partner_id", "date_order")
     def _compute_kintakun_pricing(self):
@@ -193,7 +213,72 @@ class SaleOrder(models.Model):
         for order in self:
             logs = order.sudo().kintakun_sync_log_ids
             order.kintakun_sync_log_count = len(logs)
-            order.kintakun_sync_failed = any(log.state == "failed" for log in logs)
+            order.kintakun_sync_failed = any(log.state in ("failed", "pending") for log in logs)
+
+    @api.depends("partner_id", "amount_total", "state", "kintakun_approval_state", "kintakun_approved_amount")
+    def _compute_kintakun_credit(self):
+        for order in self:
+            partner = order.partner_id.commercial_partner_id.sudo()
+            limit = partner.credit_limit if order.kintakun_is_b2b else 0.0
+            exposure = partner.credit + partner.credit_to_invoice
+            if order.state in ("draft", "sent"):
+                exposure += order.amount_total
+            approved = (
+                order.kintakun_approval_state == "approved"
+                and order.currency_id.compare_amounts(order.amount_total, order.kintakun_approved_amount) <= 0
+            )
+            order.kintakun_credit_limit = limit
+            order.kintakun_credit_exposure = exposure
+            order.kintakun_needs_approval = bool(
+                limit
+                and order.state in ("draft", "sent")
+                and order.currency_id.compare_amounts(exposure, limit) > 0
+                and not approved
+            )
+
+    def _kintakun_director_users(self):
+        return self.env.ref("kintakun_base.group_direktur").users.filtered(lambda u: u.active and not u.share)
+
+    def action_kintakun_request_approval(self):
+        for order in self:
+            if not order.kintakun_needs_approval:
+                raise UserError(_("Pesanan %s tidak memerlukan otorisasi Direktur.", order.name))
+            order.kintakun_approval_state = "pending"
+            for user in order._kintakun_director_users():
+                order.sudo().activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    user_id=user.id,
+                    summary=_("Otorisasi pesanan %s", order.name),
+                    note=_(
+                        "Piutang agen setelah pesanan %(exposure)s melebihi batas kredit %(limit)s.",
+                        exposure=order.currency_id.format(order.kintakun_credit_exposure),
+                        limit=order.currency_id.format(order.kintakun_credit_limit),
+                    ),
+                )
+        return True
+
+    def _kintakun_decide(self, state):
+        if not self.env.su and not self.env.user.has_group("kintakun_base.group_direktur"):
+            raise AccessError(_("Hanya Direktur Utama yang dapat memutuskan otorisasi pesanan."))
+        for order in self:
+            if order.kintakun_approval_state != "pending":
+                raise UserError(_("Pesanan %s tidak sedang menunggu otorisasi.", order.name))
+            order.write(
+                {
+                    "kintakun_approval_state": state,
+                    "kintakun_approved_amount": order.amount_total if state == "approved" else 0.0,
+                }
+            )
+            order.activity_ids.filtered(
+                lambda a: a.activity_type_id == self.env.ref("mail.mail_activity_data_todo")
+            ).sudo().action_feedback(feedback=dict(self._fields["kintakun_approval_state"].selection)[state])
+        return True
+
+    def action_kintakun_approve_order(self):
+        return self._kintakun_decide("approved")
+
+    def action_kintakun_reject_order(self):
+        return self._kintakun_decide("rejected")
 
     def action_kintakun_reprice(self):
         orders = self.filtered(lambda o: o.kintakun_is_b2b and o.state in ("draft", "sent"))
@@ -230,6 +315,16 @@ class SaleOrder(models.Model):
                 )
             if order.kintakun_quota_exceeded:
                 raise UserError(order.kintakun_quota_message)
+            if order.kintakun_needs_approval:
+                raise UserError(
+                    _(
+                        "Piutang agen setelah pesanan %(order)s (%(exposure)s) melebihi batas kredit "
+                        "%(limit)s. Klik 'Ajukan Otorisasi' dan tunggu persetujuan Direktur Utama.",
+                        order=order.name,
+                        exposure=order.currency_id.format(order.kintakun_credit_exposure),
+                        limit=order.currency_id.format(order.kintakun_credit_limit),
+                    )
+                )
 
     def action_confirm(self):
         b2b_orders = self.filtered(lambda o: o.kintakun_is_b2b and o.state in ("draft", "sent"))
@@ -251,22 +346,24 @@ class SaleOrder(models.Model):
             vals["kintakun_sale_id"] = self.id
         return vals
 
-    def _kintakun_sync_invoice(self, picking=None, log_failure=True):
+    def _kintakun_create_invoice(self):
         self.ensure_one()
-        Log = self.env["kintakun.sync.log"]
         try:
             with self.env.cr.savepoint():
-                invoice = self.sudo()._create_invoices()
+                return self.sudo()._create_invoices(), False
         except (UserError, ValidationError) as error:
             _logger.warning("Sinkronisasi faktur %s gagal: %s", self.name, error)
-            if log_failure:
-                Log._log(
-                    "invoice",
-                    "failed",
-                    _("Draf faktur gagal dibuat: %s", error),
-                    sale=self,
-                    picking=picking,
-                )
+            return False, str(error)
+
+    def _kintakun_sync_invoice(self, picking=None):
+        self.ensure_one()
+        Log = self.env["kintakun.sync.log"]
+        invoice, error = self._kintakun_create_invoice()
+        if not invoice:
+            message = _("Draf faktur gagal dibuat: %s", error)
+            Log._log("invoice", "failed", message, sale=self, picking=picking)
+            if picking:
+                picking._kintakun_set_sync_state("retrying", message)
             return False
         for move in invoice:
             Log._log(
@@ -281,6 +378,8 @@ class SaleOrder(models.Model):
                 picking=picking,
                 invoice=move,
             )
+        if picking:
+            picking._kintakun_set_sync_state("ok")
         return invoice
 
     def action_view_kintakun_sync_logs(self):
